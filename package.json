@@ -1,0 +1,21 @@
+{
+  "name": "reaper-357-matrix",
+  "version": "1.0.0",
+  "private": true,
+  "description": "REAPER-357 MATRIX — Offline Android App Hub",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/input.css -o ./www/css/app.css --minify",
+    "build": "npm run build:css",
+    "android:add": "npm run build && npx cap add android && node scripts/patch-android.mjs && npx cap sync android",
+    "android:sync": "npm run build && npx cap sync android && node scripts/patch-android.mjs",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "tailwindcss": "^3.4.14"
+  }
+}

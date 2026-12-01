@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-theme="black">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>REAPER-357 MATRIX</title>
+    <meta name="theme-color" content="#000000">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body id="appBody" class="min-h-screen flex flex-col font-sans transition-colors duration-200 select-none pb-20">
+
+    <!-- INLINE SVG ICON SPRITE (100% OFFLINE, ZERO EXTERNAL ASSETS) -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+        <symbol id="icon-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </symbol>
+        <symbol id="icon-xmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+        </symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </symbol>
+        <symbol id="icon-grid-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <line x1="17.5" y1="14" x2="17.5" y2="21"></line>
+            <line x1="14" y1="17.5" x2="21" y2="17.5"></line>
+        </symbol>
+        <symbol id="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </symbol>
+        <symbol id="icon-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </symbol>
+        <symbol id="icon-star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </symbol>
+        <symbol id="icon-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </symbol>
+    </svg>
+
+    <!-- TOP HEADER -->
+    <header id="appHeader" class="app-header sticky top-0 z-30 backdrop-blur-md border-b px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <img src="small-icon.png" alt="Logo" class="w-9 h-9 rounded-full object-cover border border-zinc-700 shadow-sm" />
+            <div>
+                <h1 id="appTitleHeader" class="text-base font-bold tracking-tight leading-none text-emerald-400">REAPER-357 MATRIX</h1>
+                <p id="appCountSub" class="text-[10px] text-zinc-400 font-medium">0 Apps in Matrix</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-1.5">
+            <button id="openPickerBtn" aria-label="Select Apps" title="Select Apps for Matrix" class="p-2.5 rounded-xl text-zinc-300 hover:bg-zinc-800/50 transition">
+                <svg class="w-5 h-5"><use href="#icon-grid-plus"></use></svg>
+            </button>
+            <button id="refreshAppsBtn" aria-label="Rescan Installed Apps" title="Rescan Installed Apps" class="p-2.5 rounded-xl text-zinc-300 hover:bg-zinc-800/50 transition">
+                <svg class="w-5 h-5"><use href="#icon-refresh"></use></svg>
+            </button>
+            <button id="openSettingsBtn" aria-label="Open settings" title="Settings" class="p-2.5 rounded-xl text-zinc-300 hover:bg-zinc-800/50 transition">
+                <svg class="w-5 h-5"><use href="#icon-gear"></use></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-xl bg-zinc-800 text-zinc-100 text-xs font-medium shadow-xl border border-zinc-700 max-w-[90vw] text-center"></div>
+
+    <!-- MAIN VIEW AREA -->
+    <main class="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-4">
+
+        <!-- SEARCH & FILTER BAR -->
+        <div class="flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+                <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                    <use href="#icon-search"></use>
+                </svg>
+                <input
+                    id="searchInput"
+                    type="search"
+                    placeholder="Filter your apps..."
+                    autocomplete="off"
+                    class="w-full panel-bg border border-zinc-800 rounded-2xl pl-10 pr-9 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none accent-border"
+                />
+                <button id="clearSearchBtn" aria-label="Clear search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200">
+                    <svg class="w-4 h-4"><use href="#icon-xmark"></use></svg>
+                </button>
+            </div>
+            <div class="flex gap-1.5">
+                <button id="viewMatrixBtn" class="px-3.5 py-2 rounded-2xl text-xs font-semibold border accent-border accent-text panel-bg transition">
+                    My Matrix
+                </button>
+                <button id="viewAllBtn" class="px-3.5 py-2 rounded-2xl text-xs font-semibold border border-zinc-800 text-zinc-400 panel-bg transition">
+                    All Installed
+                </button>
+            </div>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div id="emptyState" class="hidden panel-bg p-6 rounded-3xl border border-zinc-800 shadow-sm text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mx-auto accent-text">
+                <svg class="w-6 h-6"><use href="#icon-grid-plus"></use></svg>
+            </div>
+            <h2 class="text-base font-bold">Your Matrix is Empty</h2>
+            <p class="text-xs text-zinc-400 max-w-md mx-auto">
+                Tap the button below to pick your 36 custom apps from your device. They stay in your system drawer and appear here in one clean grid.
+            </p>
+            <button id="emptyPickBtn" class="accent-bg text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-md transition">
+                Add Apps to Matrix
+            </button>
+        </div>
+
+        <!-- APP MATRIX GRID -->
+        <div id="appGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
+    </main>
+
+    <!-- FOOTER SIGNATURE -->
+    <footer class="py-4 text-center">
+        <p class="text-[10px] font-mono tracking-widest text-zinc-600 uppercase">
+            Made by REAPER-357
+        </p>
+    </footer>
+
+    <!-- APP PICKER MODAL (Select which installed apps belong in your Matrix) -->
+    <div id="pickerModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="panel-bg w-full max-w-md max-h-[85vh] rounded-3xl p-5 border border-zinc-800 shadow-2xl flex flex-col space-y-3 relative">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-white">Select Matrix Apps</h3>
+                    <p id="pickerCountText" class="text-[11px] text-zinc-400">0 selected</p>
+                </div>
+                <button class="closeModalBtn p-1.5 text-zinc-400 hover:text-white" aria-label="Close">
+                    <svg class="w-5 h-5"><use href="#icon-xmark"></use></svg>
+                </button>
+            </div>
+
+            <div class="relative">
+                <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                    <use href="#icon-search"></use>
+                </svg>
+                <input
+                    id="pickerSearchInput"
+                    type="search"
+                    placeholder="Search installed apps or package names..."
+                    autocomplete="off"
+                    class="w-full bg-black/50 border border-zinc-800 rounded-xl pl-10 pr-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none accent-border"
+                />
+            </div>
+
+            <div class="flex items-center justify-between text-[11px]">
+                <button id="selectAllFilteredBtn" class="accent-text font-semibold hover:underline">Select Visible</button>
+                <button id="clearAllSelectedBtn" class="text-zinc-400 hover:text-zinc-200">Clear Selection</button>
+            </div>
+
+            <div id="pickerList" class="flex-1 overflow-y-auto no-scrollbar space-y-1.5 pr-0.5"></div>
+
+            <button id="donePickerBtn" class="w-full accent-bg text-white text-xs font-semibold py-2.5 rounded-xl shadow-md transition">
+                Done
+            </button>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settingsModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="panel-bg w-full max-w-sm rounded-3xl p-6 border border-zinc-800 shadow-2xl space-y-4 text-center relative max-h-[90vh] overflow-y-auto no-scrollbar">
+            <button class="closeModalBtn absolute top-4 right-4 text-zinc-400 hover:text-white" aria-label="Close">
+                <svg class="w-5 h-5"><use href="#icon-xmark"></use></svg>
+            </button>
+
+            <img src="icon.png" alt="REAPER-357 MATRIX" class="w-28 h-28 mx-auto rounded-2xl object-cover border-2 border-zinc-700 shadow-lg" />
+
+            <div>
+                <h3 class="text-base font-bold text-white">REAPER-357 MATRIX</h3>
+                <p class="text-xs text-zinc-400">Customize theme, grid columns &amp; backup</p>
+            </div>
+
+            <div class="bg-black/50 p-3 rounded-2xl border border-zinc-800 space-y-2 text-left">
+                <span class="text-xs font-semibold text-zinc-300">App Background Theme</span>
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <button onclick="setAppTheme('black')" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-900 border border-zinc-700 text-white transition">Pure Black</button>
+                    <button onclick="setAppTheme('dark')" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-800 border border-zinc-700 text-zinc-300 transition">Dark</button>
+                    <button onclick="setAppTheme('light')" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-slate-200 border border-slate-300 text-slate-800 transition">Light</button>
+                </div>
+            </div>
+
+            <div class="bg-black/50 p-3 rounded-2xl border border-zinc-800 space-y-2 text-left">
+                <span class="text-xs font-semibold text-zinc-300">Accent Color</span>
+                <div class="flex items-center justify-around pt-2">
+                    <button aria-label="Green accent" onclick="setAccentColor('#10b981')" class="w-7 h-7 rounded-full bg-emerald-500 hover:scale-110 transition-transform shadow"></button>
+                    <button aria-label="Red accent" onclick="setAccentColor('#ef4444')" class="w-7 h-7 rounded-full bg-red-500 hover:scale-110 transition-transform shadow"></button>
+                    <button aria-label="Blue accent" onclick="setAccentColor('#3b82f6')" class="w-7 h-7 rounded-full bg-blue-500 hover:scale-110 transition-transform shadow"></button>
+                    <button aria-label="Purple accent" onclick="setAccentColor('#a855f7')" class="w-7 h-7 rounded-full bg-purple-500 hover:scale-110 transition-transform shadow"></button>
+                    <button aria-label="Amber accent" onclick="setAccentColor('#f59e0b')" class="w-7 h-7 rounded-full bg-amber-500 hover:scale-110 transition-transform shadow"></button>
+                </div>
+            </div>
+
+            <div class="bg-black/50 p-3 rounded-2xl border border-zinc-800 space-y-2 text-left">
+                <span class="text-xs font-semibold text-zinc-300">Grid Columns (Mobile)</span>
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <button onclick="setGridCols(3)" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-900 border border-zinc-700 text-zinc-200 transition">3 Cols</button>
+                    <button onclick="setGridCols(4)" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-900 border border-zinc-700 text-zinc-200 transition">4 Cols</button>
+                    <button onclick="setGridCols(5)" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-900 border border-zinc-700 text-zinc-200 transition">5 Cols</button>
+                </div>
+            </div>
+
+            <div class="bg-black/50 p-3 rounded-2xl border border-zinc-800 space-y-2 text-left">
+                <span class="text-xs font-semibold text-zinc-300">Matrix Backup (Package List)</span>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button id="exportListBtn" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-900 border border-zinc-700 text-zinc-200 transition">Copy JSON</button>
+                    <button id="importListBtn" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-900 border border-zinc-700 text-zinc-200 transition">Paste JSON</button>
+                </div>
+            </div>
+
+            <div class="text-center pt-1">
+                <p class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">Designed by REAPER-357</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP LOGIC -->
+    <script>
+        const STORAGE_KEYS = {
+            ACCENT: "matrix_accent",
+            THEME: "matrix_theme",
+            SELECTED: "matrix_selected_packages",
+            PINNED: "matrix_pinned_packages",
+            COLS: "matrix_grid_cols"
+        };
+
+        let allInstalledApps = [];
+        let selectedPackages = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.SELECTED) || "[]"));
+        let pinnedPackages = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.PINNED) || "[]"));
+        let currentMode = "matrix"; // "matrix" | "all"
+        let searchQuery = "";
+        let pickerQuery = "";
+
+        const toastEl = document.getElementById("toast");
+        let toastTimer = null;
+
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2600);
+        }
+
+        function setAccentColor(hex) {
+            localStorage.setItem(STORAGE_KEYS.ACCENT, hex);
+            document.documentElement.style.setProperty("--accent-color", hex);
+            document.getElementById("appTitleHeader").style.color = hex;
+        }
+
+        function setAppTheme(theme) {
+            if (!["black", "dark", "light"].includes(theme)) theme = "black";
+            localStorage.setItem(STORAGE_KEYS.THEME, theme);
+            document.documentElement.setAttribute("data-theme", theme);
+            document.documentElement.classList.toggle("dark", theme !== "light");
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute("content", { black: "#000000", dark: "#0f172a", light: "#f1f5f9" }[theme]);
+        }
+
+        function setGridCols(cols) {
+            const validCols = [3, 4, 5].includes(Number(cols)) ? Number(cols) : 3;
+            localStorage.setItem(STORAGE_KEYS.COLS, String(validCols));
+            const grid = document.getElementById("appGrid");
+            grid.className = {
+                3: "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3",
+                4: "grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-2.5",
+                5: "grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 gap-2"
+            }[validCols];
+        }
+
+        function saveSelection() {
+            localStorage.setItem(STORAGE_KEYS.SELECTED, JSON.stringify([...selectedPackages]));
+            localStorage.setItem(STORAGE_KEYS.PINNED, JSON.stringify([...pinnedPackages]));
+        }
+
+        function getNativePlugin() {
+            return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.MatrixLauncher
+                ? window.Capacitor.Plugins.MatrixLauncher
+                : null;
+        }
+
+        async function loadInstalledApps(notify = false) {
+            const plugin = getNativePlugin();
+            if (plugin) {
+                try {
+                    const res = await plugin.getInstalledApps();
+                    allInstalledApps = Array.isArray(res.apps) ? res.apps : [];
+                    if (notify) showToast(`Scanned ${allInstalledApps.length} installed apps`);
+                } catch (err) {
+                    showToast("Error reading installed apps");
+                    allInstalledApps = [];
+                }
+            } else {
+                // Browser preview fallback when testing outside Android
+                allInstalledApps = Array.from({ length: 36 }, (_, i) => ({
+                    packageName: `com.reaper357.customapp${i + 1}`,
+                    label: `Reaper App ${String(i + 1).padStart(2, "0")}`,
+                    icon: ""
+                }));
+                if (selectedPackages.size === 0) {
+                    allInstalledApps.forEach(a => selectedPackages.add(a.packageName));
+                    saveSelection();
+                }
+                if (notify) showToast("Browser preview mode (36 sample apps)");
+            }
+            renderGrid();
+            renderPicker();
+        }
+
+        async function launchTargetApp(pkg, label) {
+            const plugin = getNativePlugin();
+            if (!plugin) {
+                showToast(`Preview launch: ${label}`);
+                return;
+            }
+            try {
+                await plugin.launchApp({ packageName: pkg });
+            } catch (err) {
+                showToast(`Could not launch ${label}`);
+            }
+        }
+
+        function togglePin(pkg, event) {
+            event.stopPropagation();
+            if (pinnedPackages.has(pkg)) {
+                pinnedPackages.delete(pkg);
+                showToast("Unpinned");
+            } else {
+                pinnedPackages.add(pkg);
+                showToast("Pinned to top");
+            }
+            saveSelection();
+            renderGrid();
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById("appGrid");
+            const emptyState = document.getElementById("emptyState");
+            const countSub = document.getElementById("appCountSub");
+
+            const matrixCount = allInstalledApps.filter(a => selectedPackages.has(a.packageName)).length;
+            countSub.textContent = `${matrixCount} App${matrixCount === 1 ? "" : "s"} in Matrix`;
+
+            let list = currentMode === "matrix"
+                ? allInstalledApps.filter(a => selectedPackages.has(a.packageName))
+                : [...allInstalledApps];
+
+            if (searchQuery.trim()) {
+                const q = searchQuery.trim().toLowerCase();
+                list = list.filter(a =>
+                    a.label.toLowerCase().includes(q) || a.packageName.toLowerCase().includes(q)
+                );
+            }
+
+            // Sort pinned first, then alphabetical
+            list.sort((a, b) => {
+                const pinA = pinnedPackages.has(a.packageName) ? 0 : 1;
+                const pinB = pinnedPackages.has(b.packageName) ? 0 : 1;
+                if (pinA !== pinB) return pinA - pinB;
+                return a.label.localeCompare(b.label, undefined, { sensitivity: "base" });
+            });
+
+            if (currentMode === "matrix" && matrixCount === 0 && !searchQuery.trim()) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+
+            grid.innerHTML = "";
+            list.forEach(app => {
+                const isPinned = pinnedPackages.has(app.packageName);
+                const card = document.createElement("div");
+                card.className = "panel-bg relative group rounded-2xl border border-zinc-800 p-3 flex flex-col items-center justify-center text-center cursor-pointer active:scale-95 transition-transform shadow-sm";
+                card.onclick = () => launchTargetApp(app.packageName, app.label);
+
+                const pinBtn = document.createElement("button");
+                pinBtn.type = "button";
+                pinBtn.ariaLabel = isPinned ? "Unpin app" : "Pin app";
+                pinBtn.className = `absolute top-1.5 right-1.5 p-1 rounded-lg transition ${isPinned ? "accent-text" : "text-zinc-600 opacity-60 hover:opacity-100"}`;
+                pinBtn.innerHTML = `<svg class="w-3.5 h-3.5"><use href="${isPinned ? "#icon-star-filled" : "#icon-star"}"></use></svg>`;
+                pinBtn.onclick = (e) => togglePin(app.packageName, e);
+
+                const iconWrap = document.createElement("div");
+                iconWrap.className = "w-12 h-12 rounded-2xl overflow-hidden flex items-center justify-center bg-zinc-900 border border-zinc-800 mb-2 shrink-0";
+                if (app.icon) {
+                    const img = document.createElement("img");
+                    img.src = app.icon;
+                    img.alt = app.label;
+                    img.className = "w-full h-full object-cover";
+                    iconWrap.appendChild(img);
+                } else {
+                    iconWrap.innerHTML = `<svg class="w-6 h-6 accent-text"><use href="#icon-cube"></use></svg>`;
+                }
+
+                const title = document.createElement("span");
+                title.className = "text-[11px] font-semibold text-zinc-200 leading-tight line-clamp-2 w-full break-words";
+                title.textContent = app.label;
+
+                card.appendChild(pinBtn);
+                card.appendChild(iconWrap);
+                card.appendChild(title);
+                grid.appendChild(card);
+            });
+        }
+
+        function getFilteredPickerApps() {
+            const q = pickerQuery.trim().toLowerCase();
+            if (!q) return allInstalledApps;
+            return allInstalledApps.filter(a =>
+                a.label.toLowerCase().includes(q) || a.packageName.toLowerCase().includes(q)
+            );
+        }
+
+        function renderPicker() {
+            const listEl = document.getElementById("pickerList");
+            const countText = document.getElementById("pickerCountText");
+            countText.textContent = `${selectedPackages.size} selected`;
+
+            const filtered = getFilteredPickerApps();
+            listEl.innerHTML = "";
+
+            filtered.forEach(app => {
+                const checked = selectedPackages.has(app.packageName);
+                const row = document.createElement("button");
+                row.type = "button";
+                row.className = `w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition ${
+                    checked ? "bg-zinc-900/90 accent-border" : "bg-black/40 border-zinc-800"
+                }`;
+                row.onclick = () => {
+                    if (selectedPackages.has(app.packageName)) {
+                        selectedPackages.delete(app.packageName);
+                    } else {
+                        selectedPackages.add(app.packageName);
+                    }
+                    saveSelection();
+                    renderPicker();
+                    renderGrid();
+                };
+
+                const left = document.createElement("div");
+                left.className = "flex items-center space-x-2.5 min-w-0 pr-2";
+
+                const thumb = document.createElement("div");
+                thumb.className = "w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center overflow-hidden shrink-0";
+                if (app.icon) {
+                    const img = document.createElement("img");
+                    img.src = app.icon;
+                    img.alt = "";
+                    img.className = "w-full h-full object-cover";
+                    thumb.appendChild(img);
+                } else {
+                    thumb.innerHTML = `<svg class="w-4 h-4 accent-text"><use href="#icon-cube"></use></svg>`;
+                }
+
+                const meta = document.createElement("div");
+                meta.className = "min-w-0";
+                meta.innerHTML = `
+                    <div class="text-xs font-semibold text-zinc-100 truncate">${escapeHtml(app.label)}</div>
+                    <div class="text-[10px] font-mono text-zinc-500 truncate">${escapeHtml(app.packageName)}</div>
+                `;
+
+                left.appendChild(thumb);
+                left.appendChild(meta);
+
+                const badge = document.createElement("div");
+                badge.className = `w-5 h-5 rounded-md flex items-center justify-center shrink-0 border ${
+                    checked ? "accent-bg accent-border text-white" : "border-zinc-700 text-transparent"
+                }`;
+                badge.innerHTML = `<svg class="w-3.5 h-3.5"><use href="#icon-check"></use></svg>`;
+
+                row.appendChild(left);
+                row.appendChild(badge);
+                listEl.appendChild(row);
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function setViewMode(mode) {
+            currentMode = mode;
+            const matrixBtn = document.getElementById("viewMatrixBtn");
+            const allBtn = document.getElementById("viewAllBtn");
+            if (mode === "matrix") {
+                matrixBtn.className = "px-3.5 py-2 rounded-2xl text-xs font-semibold border accent-border accent-text panel-bg transition";
+                allBtn.className = "px-3.5 py-2 rounded-2xl text-xs font-semibold border border-zinc-800 text-zinc-400 panel-bg transition";
+            } else {
+                allBtn.className = "px-3.5 py-2 rounded-2xl text-xs font-semibold border accent-border accent-text panel-bg transition";
+                matrixBtn.className = "px-3.5 py-2 rounded-2xl text-xs font-semibold border border-zinc-800 text-zinc-400 panel-bg transition";
+            }
+            renderGrid();
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            setAccentColor(localStorage.getItem(STORAGE_KEYS.ACCENT) || "#10b981");
+            setAppTheme(localStorage.getItem(STORAGE_KEYS.THEME) || "black");
+            setGridCols(localStorage.getItem(STORAGE_KEYS.COLS) || 3);
+            loadInstalledApps(false);
+        });
+
+        // Header & Modal Controls
+        const settingsModal = document.getElementById("settingsModal");
+        const pickerModal = document.getElementById("pickerModal");
+
+        document.getElementById("openSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("hidden"));
+        document.getElementById("openPickerBtn").addEventListener("click", () => {
+            renderPicker();
+            pickerModal.classList.remove("hidden");
+        });
+        document.getElementById("emptyPickBtn").addEventListener("click", () => {
+            renderPicker();
+            pickerModal.classList.remove("hidden");
+        });
+        document.getElementById("donePickerBtn").addEventListener("click", () => pickerModal.classList.add("hidden"));
+        document.getElementById("refreshAppsBtn").addEventListener("click", () => loadInstalledApps(true));
+
+        document.querySelectorAll(".closeModalBtn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                settingsModal.classList.add("hidden");
+                pickerModal.classList.add("hidden");
+            });
+        });
+
+        // Search & Filter Controls
+        const searchInput = document.getElementById("searchInput");
+        const clearSearchBtn = document.getElementById("clearSearchBtn");
+        searchInput.addEventListener("input", (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle("hidden", !searchQuery);
+            renderGrid();
+        });
+        clearSearchBtn.addEventListener("click", () => {
+            searchQuery = "";
+            searchInput.value = "";
+            clearSearchBtn.classList.add("hidden");
+            renderGrid();
+        });
+
+        document.getElementById("viewMatrixBtn").addEventListener("click", () => setViewMode("matrix"));
+        document.getElementById("viewAllBtn").addEventListener("click", () => setViewMode("all"));
+
+        // Picker Search & Bulk Actions
+        document.getElementById("pickerSearchInput").addEventListener("input", (e) => {
+            pickerQuery = e.target.value;
+            renderPicker();
+        });
+        document.getElementById("selectAllFilteredBtn").addEventListener("click", () => {
+            getFilteredPickerApps().forEach(a => selectedPackages.add(a.packageName));
+            saveSelection();
+            renderPicker();
+            renderGrid();
+        });
+        document.getElementById("clearAllSelectedBtn").addEventListener("click", () => {
+            selectedPackages.clear();
+            saveSelection();
+            renderPicker();
+            renderGrid();
+        });
+
+        // Backup Export / Import
+        document.getElementById("exportListBtn").addEventListener("click", async () => {
+            const payload = JSON.stringify({
+                selected: [...selectedPackages],
+                pinned: [...pinnedPackages]
+            });
+            try {
+                await navigator.clipboard.writeText(payload);
+                showToast("Matrix JSON copied to clipboard");
+            } catch {
+                prompt("Copy your Matrix JSON:", payload);
+            }
+        });
+
+        document.getElementById("importListBtn").addEventListener("click", () => {
+            const raw = prompt("Paste Matrix JSON:");
+            if (!raw) return;
+            try {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.selected)) {
+                    selectedPackages = new Set(parsed.selected);
+                }
+                if (Array.isArray(parsed.pinned)) {
+                    pinnedPackages = new Set(parsed.pinned);
+                }
+                saveSelection();
+                renderPicker();
+                renderGrid();
+                showToast("Matrix restored");
+            } catch {
+                showToast("Invalid JSON");
+            }
+        });
+    </script>
+</body>
+</html>
