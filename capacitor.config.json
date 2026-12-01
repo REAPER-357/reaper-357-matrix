@@ -2,7 +2,6 @@
   "appId": "com.reaper357.matrix",
   "appName": "REAPER-357 MATRIX",
   "webDir": "www",
-  "bundledWebRuntime": false,
   "android": {
     "backgroundColor": "#000000"
   }
