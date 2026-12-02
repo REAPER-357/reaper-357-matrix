@@ -260,8 +260,9 @@
             <div class="bg-black/50 p-3 rounded-2xl border border-zinc-800 space-y-2 text-left">
                 <span class="text-xs font-semibold text-zinc-300">Matrix Backup (Tabs &amp; Apps JSON)</span>
                 <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button id="exportListBtn" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-900 border border-zinc-700 text-zinc-200 transition">Copy JSON</button>
-                    <button id="importListBtn" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-900 border border-zinc-700 text-zinc-200 transition">Paste JSON</button>
+                    <button id="exportListBtn" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-900 border border-zinc-700 text-zinc-200 transition">Export JSON</button>
+                    <button id="importListBtn" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-900 border border-zinc-700 text-zinc-200 transition">Import JSON</button>
+                    <input id="importFileInput" type="file" accept=".json,application/json,text/plain" class="hidden" />
                 </div>
             </div>
 
@@ -976,51 +977,99 @@
             renderGrid();
         });
 
-        // Backup Export / Import (Includes custom tabs, order, grid cols & label setting)
-        document.getElementById("exportListBtn").addEventListener("click", async () => {
-            const payload = JSON.stringify({
+        // Backup Export / Import (tabs, order, pins, grid cols & label setting) as a .json file
+        function buildBackupPayload() {
+            return JSON.stringify({
+                app: "REAPER-357 MATRIX",
+                version: 2,
                 selected: [...selectedPackages],
                 pinned: [...pinnedPackages],
                 customTabs,
                 showLabels,
                 gridCols: currentGridCols
-            });
+            }, null, 2);
+        }
+
+        async function exportBackup() {
+            const payload = buildBackupPayload();
+            const name = `reaper-357-matrix-backup-${new Date().toISOString().slice(0, 10)}.json`;
+
+            // 1) Capacitor Filesystem plugin, if the app has it
+            const fs = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+            if (fs && fs.writeFile) {
+                try {
+                    await fs.writeFile({ path: name, data: payload, directory: "DOCUMENTS", encoding: "utf8" });
+                    showToast(`Saved to Documents/${name}`);
+                    return;
+                } catch (err) { /* fall through */ }
+            }
+            // 2) Normal file download
+            try {
+                const blob = new Blob([payload], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = name;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+                showToast(`Exported ${name}`);
+                return;
+            } catch (err) { /* fall through */ }
+            // 3) Share sheet with the file attached
+            try {
+                const file = new File([payload], name, { type: "application/json" });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ files: [file], title: name });
+                    return;
+                }
+            } catch (err) { /* fall through */ }
+            // 4) Last resort: clipboard
             try {
                 await navigator.clipboard.writeText(payload);
-                showToast("Matrix JSON copied to clipboard");
+                showToast("Export not available here, copied JSON instead");
             } catch {
-                prompt("Copy your Matrix JSON:", payload);
+                showToast("Export failed");
             }
-        });
+        }
 
+        function applyBackup(raw) {
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("bad");
+            if (!Array.isArray(parsed.selected) && !Array.isArray(parsed.pinned) && !Array.isArray(parsed.customTabs)) throw new Error("bad");
+            if (Array.isArray(parsed.selected)) selectedPackages = new Set(parsed.selected);
+            if (Array.isArray(parsed.pinned)) pinnedPackages = new Set(parsed.pinned);
+            if (Array.isArray(parsed.customTabs)) {
+                customTabs = parsed.customTabs
+                    .filter(t => t && typeof t.id === "string" && typeof t.name === "string")
+                    .map(t => ({ id: t.id, name: t.name, packages: Array.isArray(t.packages) ? t.packages : [] }));
+            }
+            if (typeof parsed.showLabels === "boolean") setShowLabels(parsed.showLabels);
+            if ([3, 4, 5].includes(Number(parsed.gridCols))) setGridCols(Number(parsed.gridCols));
+            migrateMatrixTab();
+            saveState();
+            renderTabs();
+            renderPicker();
+            renderGrid();
+        }
+
+        const importFileInput = document.getElementById("importFileInput");
+        document.getElementById("exportListBtn").addEventListener("click", exportBackup);
         document.getElementById("importListBtn").addEventListener("click", () => {
-            const raw = prompt("Paste Matrix JSON:");
-            if (!raw) return;
+            importFileInput.value = "";
+            importFileInput.click();
+        });
+        importFileInput.addEventListener("change", async () => {
+            const file = importFileInput.files && importFileInput.files[0];
+            if (!file) return;
             try {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed.selected)) {
-                    selectedPackages = new Set(parsed.selected);
-                }
-                if (Array.isArray(parsed.pinned)) {
-                    pinnedPackages = new Set(parsed.pinned);
-                }
-                if (Array.isArray(parsed.customTabs)) {
-                    customTabs = parsed.customTabs;
-                }
-                if (typeof parsed.showLabels === "boolean") {
-                    setShowLabels(parsed.showLabels);
-                }
-                if ([3, 4, 5].includes(Number(parsed.gridCols))) {
-                    setGridCols(Number(parsed.gridCols));
-                }
-                migrateMatrixTab();
-                renderTabs();
-                renderPicker();
-                renderGrid();
+                applyBackup(await file.text());
                 showToast("Matrix restored");
             } catch {
-                showToast("Invalid JSON");
+                showToast("Invalid backup file");
             }
+            importFileInput.value = "";
         });
     </script>
 </body>
