@@ -525,95 +525,84 @@
 
         // Long-press drag & drop reordering for custom tabs
         function attachCustomTabDragListeners(btn, tabId, bar) {
-            let pressTimer = null;
-            let startX = 0;
-            let startY = 0;
-            let isDragging = false;
-            let suppressNextClick = false;
+            let timer = null, startX = 0, startY = 0, lastX = 0;
+            let active = false, moved = false, scroller = null;
 
-            const clearPressTimer = () => {
-                if (pressTimer) {
-                    clearTimeout(pressTimer);
-                    pressTimer = null;
+            const blockScroll = (e) => { if (e.cancelable) e.preventDefault(); };
+            const customButtons = () => [...bar.querySelectorAll("[data-custom-tab-id]")];
+
+            const onMove = (e) => {
+                lastX = e.clientX;
+                if (!active) {
+                    // Finger moved before the long press fired: it's a normal scroll
+                    if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) finish();
+                    return;
+                }
+                const list = customButtons();
+                const from = list.indexOf(btn);
+                for (let i = 0; i < list.length; i++) {
+                    if (i === from) continue;
+                    const r = list[i].getBoundingClientRect();
+                    const mid = r.left + r.width / 2;
+                    if (i > from && e.clientX > mid) { bar.insertBefore(btn, list[i].nextSibling); moved = true; break; }
+                    if (i < from && e.clientX < mid) { bar.insertBefore(btn, list[i]); moved = true; break; }
                 }
             };
 
-            const finishDrag = (moved) => {
-                clearPressTimer();
-                if (isDragging) {
-                    isDragging = false;
-                    suppressNextClick = true;
-                    bar.style.touchAction = "";
-                    dragState = null;
-                    saveState();
-                    renderTabs();
-                    if (moved) showToast("Tab order updated");
-                    setTimeout(() => { suppressNextClick = false; }, 120);
-                }
-            };
+            function finish() {
+                clearTimeout(timer);
+                timer = null;
+                window.removeEventListener("pointermove", onMove);
+                window.removeEventListener("pointerup", finish);
+                window.removeEventListener("pointercancel", finish);
+                document.removeEventListener("touchmove", blockScroll);
+                bar.style.touchAction = "";
+                clearInterval(scroller);
+                scroller = null;
+                if (!active) return;
+                active = false;
+                dragState = null;
+                // Save the new order from the DOM, then redraw once
+                const ids = customButtons().map(el => el.getAttribute("data-custom-tab-id"));
+                const reordered = ids.map(id => customTabs.find(t => t.id === id)).filter(Boolean);
+                if (reordered.length === customTabs.length) customTabs = reordered;
+                btn.dataset.suppress = "1";
+                setTimeout(() => { delete btn.dataset.suppress; }, 250);
+                saveState();
+                renderTabs();
+                if (moved) showToast("Tab order updated");
+            }
+
+            btn.addEventListener("contextmenu", (e) => e.preventDefault());
 
             btn.addEventListener("pointerdown", (e) => {
                 if (e.button !== undefined && e.button !== 0) return;
-                startX = e.clientX;
+                finish();
+                startX = lastX = e.clientX;
                 startY = e.clientY;
-                isDragging = false;
-
-                pressTimer = setTimeout(() => {
-                    isDragging = true;
+                moved = false;
+                window.addEventListener("pointermove", onMove);
+                window.addEventListener("pointerup", finish);
+                window.addEventListener("pointercancel", finish);
+                timer = setTimeout(() => {
+                    active = true;
                     dragState = { tabId, moved: false };
                     bar.style.touchAction = "none";
+                    document.addEventListener("touchmove", blockScroll, { passive: false });
                     if (navigator.vibrate) navigator.vibrate(25);
                     btn.classList.add("scale-105", "accent-border", "ring-2", "ring-emerald-500/40", "z-10");
                     showToast("Drag left or right to move tab");
+                    // Scroll the bar when the finger is near an edge
+                    scroller = setInterval(() => {
+                        const r = bar.getBoundingClientRect();
+                        if (lastX < r.left + 40) bar.scrollLeft -= 10;
+                        else if (lastX > r.right - 40) bar.scrollLeft += 10;
+                    }, 16);
                 }, 400);
             });
 
-            btn.addEventListener("pointermove", (e) => {
-                if (!isDragging) {
-                    // Cancel long-press if user is scrolling horizontally/vertically
-                    if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
-                        clearPressTimer();
-                    }
-                    return;
-                }
-
-                e.preventDefault();
-                const customButtons = [...bar.querySelectorAll("[data-custom-tab-id]")];
-                const fromIndex = customTabs.findIndex(t => t.id === tabId);
-                if (fromIndex === -1) return;
-
-                for (const candidate of customButtons) {
-                    const targetId = candidate.getAttribute("data-custom-tab-id");
-                    if (!targetId || targetId === tabId) continue;
-
-                    const rect = candidate.getBoundingClientRect();
-                    const midX = rect.left + rect.width / 2;
-                    const toIndex = customTabs.findIndex(t => t.id === targetId);
-                    if (toIndex === -1) continue;
-
-                    const shouldMoveForward = fromIndex < toIndex && e.clientX > midX;
-                    const shouldMoveBackward = fromIndex > toIndex && e.clientX < midX;
-
-                    if (shouldMoveForward || shouldMoveBackward) {
-                        const [movedTab] = customTabs.splice(fromIndex, 1);
-                        customTabs.splice(toIndex, 0, movedTab);
-                        if (dragState) dragState.moved = true;
-                        saveState();
-                        renderTabs();
-                        // Re-apply active drag highlight to moved button
-                        const updatedBtn = bar.querySelector(`[data-custom-tab-id="${tabId}"]`);
-                        if (updatedBtn) {
-                            updatedBtn.classList.add("scale-105", "accent-border", "ring-2", "ring-emerald-500/40", "z-10");
-                        }
-                        break;
-                    }
-                }
-            });
-
-            btn.addEventListener("pointerup", () => finishDrag(dragState ? dragState.moved : false));
-            btn.addEventListener("pointercancel", () => finishDrag(false));
             btn.addEventListener("click", (e) => {
-                if (suppressNextClick) {
+                if (btn.dataset.suppress) {
                     e.preventDefault();
                     e.stopPropagation();
                     return;
@@ -630,6 +619,7 @@
             document.getElementById("editTabBtn").classList.toggle("hidden", !isCustom);
             document.getElementById("openPickerBtn").classList.toggle("hidden", !isCustom);
 
+            bar.style.touchAction = "";
             const scrollPos = bar.scrollLeft;
             bar.innerHTML = "";
 
